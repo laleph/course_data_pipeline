@@ -85,8 +85,8 @@
         "Bi-Weekly",
         "Monthly",
         "Quarterly",
-        "Annual",
-        "Bi-Annual"
+        "Annually",
+        "Bi-Annually"
       ],
       "title": "CourseCycle",
       "type": "string"
@@ -236,7 +236,8 @@
         "University of Greifswald",
         "University of South Bohemia in České Budějovice",
         "University of Trnava",
-        "Valahia University of Târgoviște"
+        "Valahia University of Târgoviște",
+        "KreativEU Alliance"
       ],
       "title": "University",
       "type": "string"
@@ -415,7 +416,12 @@
       "title": "Kreativeumicrocredentials"
     },
     "language": {
-      "$ref": "#/$defs/Language"
+      "description": "The language of instruction.",
+      "items": {
+        "$ref": "#/$defs/Language"
+      },
+      "title": "Language",
+      "type": "array"
     },
     "languageLevel": {
       "anyOf": [
@@ -516,25 +522,27 @@
     "Breda University of Applied Sciences": "BUas",
     "D. A. Tsenov Academy of Economics": "TAE",
     "Opole University of Technology": "OUTech",
-    "Polytechnic University of Tomar": "IPT",
+    "Polytechnic University of Tomar": "UPTomar",
     "Södertörn University": "SH",
     "University of Camerino": "UNICAM",
     "University of Greifswald": "UG",
     "University of South Bohemia in České Budějovice": "USB",
     "University of Trnava": "TUT",
-    "Valahia University of Târgoviște": "VUT"
+    "Valahia University of Târgoviște": "VUT",
+    "KreativEU Alliance": "KreativEU"
   },
   "abbreviation2uni": {
     "ATU": "Adana Alparslan Türkeş Science and Technology University",
     "BUas": "Breda University of Applied Sciences",
     "TAE": "D. A. Tsenov Academy of Economics",
     "OUTech": "Opole University of Technology",
-    "IPT": "Polytechnic University of Tomar",
+    "UPTomar": "Polytechnic University of Tomar",
     "SH": "Södertörn University",
     "UNICAM": "University of Camerino",
     "UG": "University of Greifswald",
     "USB": "University of South Bohemia in České Budějovice",
     "TUT": "University of Trnava",
-    "VUT": "Valahia University of Târgoviște"
+    "VUT": "Valahia University of Târgoviște",
+    "KreativEU": "KreativEU Alliance"
   }
 }

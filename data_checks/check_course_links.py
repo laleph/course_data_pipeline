@@ -106,14 +106,14 @@ class CourseLinkChecker:
                     "university": parsed.netloc.replace("moodle.", "").split(".")[0].upper(),
                 }
 
-        # Check for IPT
+        # Check for UPTomar (IPT portal)
         if "ipt.pt" in url_lower or "portal2.ipt.pt" in url_lower:
             return {
                 "is_protected": True,
                 "type": "ipt",
                 "base_url": "https://portal2.ipt.pt",
                 "login_path": "/login.php",
-                "university": "IPT",
+                "university": "UPTomar",
             }
 
         return {"is_protected": False}

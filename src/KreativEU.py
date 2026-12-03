@@ -17,9 +17,11 @@ Used in conjunction with the HIS2KEU_mapping module for data transformation
 between HIS and KreativEU formats.
 """
 
+import argparse
 import json
 from datetime import date, datetime
 from enum import Enum
+from pathlib import Path
 from typing import Annotated, List, Optional
 
 from pydantic import BaseModel, EmailStr, Field, HttpUrl, NonNegativeFloat, PositiveInt
@@ -78,8 +80,8 @@ class CourseCycle(str, Enum):
     Monthly = "Monthly"
     Quarterly = "Quarterly"
     # from here on not really necessary if each semester is separate
-    Annual = "Annual"
-    BiAnnual = "Bi-Annual"
+    Annually = "Annually"
+    BiAnnually = "Bi-Annually"
 
 
 class Semester(str, Enum):
@@ -103,26 +105,25 @@ class Appointment(BaseModel):
         description="The cycle of the course's appointment, e.g., Block course, Weekly course.",
     )
     # TODO correct? derive weekday from start, end and courseCycle, so that it needs to be datetime
-    start: Optional[datetime] = Field(
-        default=None, alias="start", description="The start of the appointment."
-    )
-    end: Optional[datetime] = Field(
-        default=None, alias="end", description="The end of the appointment."
-    )
+    start: Optional[datetime] = Field(default=None, alias="start", description="The start of the appointment.")
+    end: Optional[datetime] = Field(default=None, alias="end", description="The end of the appointment.")
 
     startDate: Optional[datetime] = Field(
         default=None,
         alias="startDate",
         description="The start date of the appointment.",
     )
-    endDate: Optional[datetime] = Field(
-        default=None, alias="endDate", description="The end date of the appointment."
-    )
+    endDate: Optional[datetime] = Field(default=None, alias="endDate", description="The end date of the appointment.")
 
 
 class Term(BaseModel):
     """General term information for a course."""
 
+    # TODO change the optional types?
+    # This makes the data files more verbose, but the data handling more simple
+    # this translate to zod
+    # optional[x] = union[x | null]
+    #   with default=None => union[x, null].optional()
     registrationEnd: Optional[datetime] = Field(
         default=None,
         # alias="registrationEnd",
@@ -167,13 +168,14 @@ class University(str, Enum):
     BUas = "Breda University of Applied Sciences"
     TAE = "D. A. Tsenov Academy of Economics"
     OUTech = "Opole University of Technology"
-    IPT = "Polytechnic University of Tomar"
+    UPTomar = "Polytechnic University of Tomar"
     SH = "Södertörn University"
     UNICAM = "University of Camerino"
     UG = "University of Greifswald"
     USB = "University of South Bohemia in České Budějovice"
     TUT = "University of Trnava"
     VUT = "Valahia University of Târgoviște"
+    KreativEU = "KreativEU Alliance"
 
 
 class KEUCourse(BaseModel):
@@ -209,9 +211,7 @@ class KEUCourse(BaseModel):
     linkToLocalWebsiteOrCatalogue: List[HttpUrl] = Field(
         description="A link to the course's page on the university's website or course catalogue."
     )
-    localCourseCode: str = Field(
-        description="The course code used within the local university's system."
-    )
+    localCourseCode: str = Field(description="The course code used within the local university's system.")
     modus: Modus = Field(description="The mode of delivery, e.g., Online, In-person, Hybrid.")
     LMS: Optional[List[HttpUrl]] = Field(
         description="Link to the local course page on the L(earning) M(anagement) S(ystem), e.g., Moodle.",
@@ -231,20 +231,14 @@ class KEUCourse(BaseModel):
     university: List[University] = Field(
         description="Name of the university offering the course (including abbreviation). Multiple values allowed for Joint Courses."
     )
-    email: Optional[List[EmailStr]] = Field(
-        default=None, description="The email address for course-related inquiries."
-    )
-    keywords: Optional[List[str]] = Field(
-        default=None, description="Keywords related to the course."
-    )
+    email: Optional[List[EmailStr]] = Field(default=None, description="The email address for course-related inquiries.")
+    keywords: Optional[List[str]] = Field(default=None, description="Keywords related to the course.")
     kreativeuMicroCredentials: Optional[NonNegativeFloat] = Field(
         default=None,
         description="Number of KreativeU micro-credentials associated with the course.",
     )
-    language: Language = Field(description="The language of instruction.")
-    languageLevel: Optional[str] = Field(
-        default=None, description="The required language level (e.g., B2, C1)."
-    )
+    language: List[Language] = Field(description="The language of instruction.")
+    languageLevel: Optional[str] = Field(default=None, description="The required language level (e.g., B2, C1).")
     literatureAndCourseMaterials: Optional[str] = Field(
         default=None,
         description="A list of required and recommended reading materials.",
@@ -272,19 +266,6 @@ class KEUCourse(BaseModel):
         validate_assignment=True,  # Re-validate on assignment
         title="KreativEU Course",
     )
-
-
-single_course_schema = (
-    KEUCourse.model_json_schema()
-)  # generate JSON-compatible schema from pydantic model
-
-# added mappings for abbreviation <-> full university name
-single_course_schema["uni2abbreviation"] = {e.value: e.name for e in University}
-single_course_schema["abbreviation2uni"] = {e.name: e.value for e in University}
-
-# Save the JSON schema to a file.
-with open("course_catalogue_schema.json", "w", encoding="utf-8") as f:
-    json.dump(single_course_schema, f, ensure_ascii=False, indent=2)
 
 
 class SemesterInfo(BaseModel):
@@ -316,9 +297,7 @@ class CatalogueMetadata(BaseModel):
     )
     dateOfGeneration: date = Field(description="Date when the catalogue was generated.")
     contact: Contact = Field(description="Contact information for the catalogue.")
-    semester: SemesterInfo = Field(
-        description="Semester info, e.g., 'Autumn/Winter' and  [2025, 2026]"
-    )
+    semester: SemesterInfo = Field(description="Semester info, e.g., 'Autumn/Winter' and  [2025, 2026]")
     numberOfCourses: Optional[PositiveInt] = Field(
         description="Number of courses in the data of the university/catalogue."
     )
@@ -342,9 +321,35 @@ class CourseCatalogue(BaseModel):
     )
 
 
-# Generate JSON schema for the entire catalogue
-catalogue_schema = CourseCatalogue.model_json_schema()
+def course_schema() -> dict:
+    """JSON schema for a single KEUCourse, plus university name <-> abbreviation maps."""
+    schema = KEUCourse.model_json_schema()
+    schema["uni2abbreviation"] = {e.value: e.name for e in University}
+    schema["abbreviation2uni"] = {e.name: e.value for e in University}
+    return schema
 
-# Save the JSON schema for the catalogue to a separate file.
-with open("course_catalogue_full_schema.json", "w", encoding="utf-8") as f:
-    json.dump(catalogue_schema, f, ensure_ascii=False, indent=2)
+
+def write_schemas(output_dir: Path) -> None:
+    """Write the single-course and full-catalogue JSON schemas to output_dir."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    schemas = {
+        "course_catalogue_schema.json": course_schema(),
+        "course_catalogue_full_schema.json": CourseCatalogue.model_json_schema(),
+    }
+    for filename, schema in schemas.items():
+        with open(output_dir / filename, "w", encoding="utf-8") as f:
+            json.dump(schema, f, ensure_ascii=False, indent=2)
+        print(f"Wrote {output_dir / filename}")
+
+
+# TODO schema gegen meta schema validieren???
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Generate the KreativEU JSON schema files.")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("output"),
+        help="Directory for the generated schema files (default: output)",
+    )
+    write_schemas(parser.parse_args().output_dir)

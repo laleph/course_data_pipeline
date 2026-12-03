@@ -19,9 +19,9 @@ Then edit `.env` with your university credentials:
 CC_USER_UG=your_ug_username
 CC_PW_UG=your_ug_password
 
-# IPT - Polytechnic University of Tomar
-CC_USER_IPT=your_ipt_username
-CC_PW_IPT=your_ipt_password
+# UPTomar - Polytechnic University of Tomar
+CC_USER_UPTomar=your_ipt_username
+CC_PW_UPTomar=your_ipt_password
 
 # BUas - Breda University of Applied Sciences
 CC_USER_BUAS=your_buas_username
@@ -68,7 +68,7 @@ CC_PW_VUT=your_vut_password
 | BUas  | Breda University of Applied Sciences          |
 | TAE   | D. A. Tsenov Academy of Economics             |
 | OUTech| Opole University of Technology                |
-| IPT   | Polytechnic University of Tomar               |
+| UPtomar | Polytechnic University of Tomar             |
 | SH    | Södertörn University                          |
 | UNICAM| University of Camerino                        |
 | UG    | University of Greifswald                      |

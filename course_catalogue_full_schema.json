@@ -158,8 +158,8 @@
         "Bi-Weekly",
         "Monthly",
         "Quarterly",
-        "Annual",
-        "Bi-Annual"
+        "Annually",
+        "Bi-Annually"
       ],
       "title": "CourseCycle",
       "type": "string"
@@ -338,7 +338,12 @@
           "title": "Kreativeumicrocredentials"
         },
         "language": {
-          "$ref": "#/$defs/Language"
+          "description": "The language of instruction.",
+          "items": {
+            "$ref": "#/$defs/Language"
+          },
+          "title": "Language",
+          "type": "array"
         },
         "languageLevel": {
           "anyOf": [
@@ -610,7 +615,8 @@
         "University of Greifswald",
         "University of South Bohemia in České Budějovice",
         "University of Trnava",
-        "Valahia University of Târgoviște"
+        "Valahia University of Târgoviște",
+        "KreativEU Alliance"
       ],
       "title": "University",
       "type": "string"
